@@ -24,6 +24,11 @@ Tóm tắt các phiên làm việc với Claude Code (10–12/2026) và tài li�
 | 2026-12-07 | api-ket-noi-csdl | [Triển khai worker QI.Worker.ChuKyDienTu, API và giao diện](sessions/2026-12-07-api-ket-noi-csdl-dd8436a0.md) |
 | 2026-12-15 | dich-vu-chu-ky-dien-tu | [Debug ký số MobiFone: RabbitMQ, lỗi 410 do timeout /sign](sessions/2026-12-15-dich-vu-chu-ky-dien-tu-96d96146.md) |
 
-## Chưa có
+## Bản trích nguyên văn (chưa tóm tắt)
 
-- 2 phiên của dự án **api-moet-in-an** (2026-11-05, 2026-11-23) chưa được tóm tắt.
+Hai phiên của **api-moet-in-an** chưa tóm tắt được, nên lưu bản trích hội thoại (lời người dùng + trả lời của Claude, đã lọc bỏ kết quả công cụ). Thông tin nhạy cảm được che bằng script tự động (GUID, IP, số định danh/điện thoại, đường dẫn máy, chuỗi kết nối, host nội bộ).
+
+| Ngày | Dự án | File |
+|---|---|---|
+| 2026-11-05 | api-moet-in-an | [3cfbebf4](sessions-raw/2026-11-05-api-moet-in-an-3cfbebf4.md) |
+| 2026-11-23 | api-moet-in-an | [199f2041](sessions-raw/2026-11-23-api-moet-in-an-199f2041.md) |
