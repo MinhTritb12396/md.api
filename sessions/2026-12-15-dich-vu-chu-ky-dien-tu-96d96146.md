@@ -1,6 +1,6 @@
 # Nhật ký debug ký số MobiFone CA — 15/12/2026
 
-Nhánh: `trivh/kysomobifone` · Dịch vụ: Chữ Ký Điện Tử Remote Signing (ApiSigning + SigningWorker)
+Nhánh: nhánh tính năng ký số MobiFone · Dịch vụ: Chữ Ký Điện Tử Remote Signing (ApiSigning + SigningWorker)
 
 > Mật khẩu, API key, Basic auth, CCCD/identify_no và serial chứng thư đã được che (`***`).
 
@@ -10,7 +10,7 @@ Nhánh: `trivh/kysomobifone` · Dịch vụ: Chữ Ký Điện Tử Remote Signi
 
 | Vấn đề | Nguyên nhân | Trạng thái |
 |---|---|---|
-| Worker log `RabbitMQ mất kết nối`, `SocketException 10061` | Server RabbitMQ `192.168.200.17` tắt/khởi động lại hoặc mất VPN — không phải lỗi code | Đã tự kết nối lại khi server/VPN thông |
+| Worker log `RabbitMQ mất kết nối`, `SocketException 10061` | Server RabbitMQ server RabbitMQ nội bộ tắt/khởi động lại hoặc mất VPN — không phải lỗi code | Đã tự kết nối lại khi server/VPN thông |
 | `get-sign-status` trả `410 Record not found` | Worker gọi `/sign` chỉ chờ **15 giây** rồi tự cắt kết nối. Không có `return_url` thì MobiFone xử lý đồng bộ: giữ kết nối tới khi người dùng xác nhận và trả chữ ký ngay trong response. Cắt sớm → mất kết quả, MobiFone không lưu bản ghi | **Chưa sửa** (user yêu cầu để nguyên) |
 | `GetTransaction` trả `maTrangThaiKy: null` | Hệ quả của lỗi trên: giao dịch kẹt ở trạng thái chờ, worker gọi lại `get-sign-status` mỗi 6 giây mãi mãi. Mongo/Redis ghi bình thường | **Chưa sửa** |
 | `sign_type: "file"` | MobiFone trả `502 "Loại ký không được hỗ trợ"` — chỉ `"hash"` chắc chắn dùng được | Dùng `hash` |
@@ -28,12 +28,12 @@ System.Net.Sockets.SocketException (10061): No connection could be made because 
 ```
 
 - `10061` = máy chủ có phản hồi nhưng cổng `5672` không có dịch vụ → RabbitMQ đang tắt/khởi động lại.
-- Lúc kiểm tra: ping `192.168.200.17` timeout, cổng `5672`/`15672` không vào được → mất mạng/VPN tới server.
+- Lúc kiểm tra: ping server RabbitMQ nội bộ timeout, cổng `5672`/`15672` không vào được → mất mạng/VPN tới server.
 - Code tự kết nối lại (`WorkerRabbitmqService.TryConnect`) chạy đúng, không cần sửa.
 - Sau đó RabbitMQ (`5672`) và Redis (`6379`) thông lại; worker local là consumer của queue `SigningRemoteWorkerQueue_testmobifone` (5 consumer = 1 worker).
 
 Cách xử lý khi gặp lại:
-1. Kiểm tra VPN / mạng: `Test-NetConnection 192.168.200.17 -Port 5672`
+1. Kiểm tra VPN / mạng: `Test-NetConnection <ip-rabbitmq> -Port 5672`
 2. Trên server: `systemctl status rabbitmq-server` hoặc `docker ps -a | grep rabbit`, restart, xem log (hay gặp: chạm ngưỡng RAM/ổ đĩa).
 3. Không có Docker → có thể cài RabbitMQ trực tiếp trên Windows (`winget install Erlang.ErlangOTP`, `winget install RabbitMQ.RabbitMQ`) và Redis tương thích (Memurai), rồi trỏ `HostName` về `localhost`.
 
@@ -188,4 +188,4 @@ Mẹo: gửi tiếng Việt từ Git Bash trên Windows có thể lỗi mã hoá
 - [ ] Sửa timeout `/sign` (mục 2) — đang để nguyên theo yêu cầu.
 - [ ] Giao dịch test `c0ac4360...` và `1f2519a1...` vẫn bị worker poll `get-sign-status` mỗi 6 giây.
 - [ ] Thống nhất `ReturnUrl` giữa `ApiSigning` và `SigningWorker`.
-- [ ] Trước khi commit: trả lại tên queue `SigningRemoteWorkerQueue` (đang là `_testmobifone`) và cấu hình `appsettings` trỏ `192.168.200.17`.
+- [ ] Trước khi commit: trả lại tên queue `SigningRemoteWorkerQueue` (đang là `_testmobifone`) và cấu hình `appsettings` trỏ server nội bộ.
